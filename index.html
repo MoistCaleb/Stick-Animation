@@ -310,6 +310,7 @@ progress{width:100%;accent-color:var(--red)}
   <dt>Ctrl+Z</dt><dd>Undo (Ctrl+Shift+Z redo)</dd>
   <dt>Delete</dt><dd>Removes the selected effect</dd>
  </dl>
+ <div class="r2"><span class="hint" id="verT"></span><button class="btn" id="chkU">Check for updates</button></div>
  <button class="btn" data-close>Got it</button>
 </div></dialog>
 
@@ -816,11 +817,16 @@ let busy=false;const guard=fn=>async()=>{if(busy)return;busy=true;$('#gifB').dis
 $('#gifB').onclick=guard(makeGif);$('#vidB').onclick=guard(makeVideo);
 
 /* ---------- update check ---------- */
-const APP_VERSION='4';
+const APP_VERSION='5';
 (async()=>{try{const base='https://moistcaleb.github.io/Stick-Animation/',r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).version;
  if(String(v)===APP_VERSION)return;const onSite=location.href.startsWith(base);$('#updA').href=base+'?v='+encodeURIComponent(v);
  if(!onSite)$('#updT').textContent='A newer Stick Brawl is on the website. Your work here stays saved in this copy.';$('#upd').hidden=false}catch(e){}})();
 
+$('#verT').textContent='You have version '+APP_VERSION;
+$('#chkU').onclick=async()=>{const t=$('#verT'),base='https://moistcaleb.github.io/Stick-Animation/';t.textContent='Checking…';
+ try{const r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'}),v=String((await r.json()).version);
+  if(v===APP_VERSION){t.textContent='You have the latest version ('+v+').'}else if(location.href.startsWith(base)){t.textContent='Updating to version '+v+'…';location.replace(base+'?v='+encodeURIComponent(v))}
+  else{t.textContent='Version '+v+' is on the website: '+base}}catch(e){t.textContent='Couldn’t check right now. You have version '+APP_VERSION+'.'}};
 /* ---------- layout & boot ---------- */
 function fit(){const wr=$('#stageWrap'),stacked=matchMedia('(orientation:portrait) and (max-width:760px)').matches,pad=parseFloat(getComputedStyle(wr).paddingLeft)*2,aw=wr.clientWidth-pad,ah=stacked?1e9:wr.clientHeight-pad;
  let w=Math.max(160,Math.min(aw,ah*16/9));cv.style.width=w+'px';cv.style.height=w*9/16+'px';const dpr=Math.min(2,devicePixelRatio||1),pw=Math.round(w*dpr);
