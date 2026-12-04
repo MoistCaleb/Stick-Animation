@@ -15,6 +15,10 @@ Open `index.html` to use it. There's nothing to install.
 - **Export** to an animated GIF or a video (MP4 or WebM).
 - **Saving.** Work autosaves in the browser. You can also save and open project files, and undo or redo up to 150 steps.
 
+## Camera and editor zoom
+- **Editor zoom** (the + and − buttons on the stage, pinching, or the scroll wheel) only changes your working view, so you can pose small details. Drag an empty spot to pan. **Fit** resets the view.
+- **Camera** (Camera tab): set the camera's position, zoom and tilt on each key frame. Between keys it glides with its own easing (Even, Smooth, Speed up, Slow down), or **Cut** jumps straight to the next shot. Playback, the film strip and exports all show the camera's view. Tap the camera icon (or press C) to look through the camera while you work.
+
 ## Built around the principles of animation
 You pose the **key frames**. The app draws the **in-betweens** from settings in the **Motion** tab, and you can change those settings at any time:
 - **Timing:** the number of in-betweens per move, and how long to hold any frame.
@@ -26,7 +30,7 @@ You pose the **key frames**. The app draws the **in-betweens** from settings in 
 - **Exaggeration:** push or soften a pose.
 
 ## Shortcuts
-Space plays or pauses. ← and → step through frames. N adds a key frame. P toggles motion paths. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Delete removes the selected effect.
+Space plays or pauses. ← and → step through frames. N adds a key frame. P toggles motion paths. C looks through the camera. + and − zoom the editor, and 0 resets it. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Delete removes the selected effect.
 
 ## Releasing an update
 Bump `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value. Older copies then show an "Update" bar.
