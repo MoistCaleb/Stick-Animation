@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;height:100dvh;
- display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-tap-highlight-color:transparent}
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;-webkit-tap-highlight-color:transparent}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
@@ -99,6 +99,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);display:flex;ali
 .th b{position:absolute;left:3px;top:1px;font-size:12px;color:var(--red);text-shadow:0 0 2px #fff}
 .th u{position:absolute;right:3px;bottom:2px;font-size:10px;text-decoration:none;background:#1b1b1f;color:#fff;border-radius:4px;padding:0 3px}
 #rotate{display:none}
+#upd{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--gold);color:#1b1b1f;padding:6px 12px;font-size:14px;font-weight:500}#upd[hidden]{display:none}#upd{grid-row:1}body>header{grid-row:2}body>main{grid-row:3}body>footer{grid-row:4}#upd .btn{min-height:32px;text-decoration:none}
 dialog{border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,94vw);max-height:94dvh;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog .in{padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -128,6 +129,7 @@ progress{width:100%;accent-color:var(--red)}
 </head>
 <body>
 <div id="rotate"><span>Stick Brawl works best sideways. Turn your device to landscape.</span><button id="rotX">OK</button></div>
+<div id="upd" hidden><span id="updT">A new version of Stick Brawl is ready.</span><a id="updA" class="btn go" href="https://moistcaleb.github.io/Stick-Animation/">Update</a></div>
 <header class="bar">
  <div class="logo">Stick <b>Brawl</b> Studio</div>
  <button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
@@ -719,6 +721,12 @@ async function makeVideo(){const out=$('#expOut');if(!window.MediaRecorder||!HTM
  rec.stop();await done;const ext=type.includes('mp4')?'mp4':'webm';showOut(new Blob(chunks,{type:type.split(';')[0]}),'stick-fight.'+ext,'video')}
 let busy=false;const guard=fn=>async()=>{if(busy)return;busy=true;$('#gifB').disabled=$('#vidB').disabled=true;try{await fn()}catch(e){$('#expOut').textContent='Export failed: '+e.message}busy=false;$('#gifB').disabled=$('#vidB').disabled=false};
 $('#gifB').onclick=guard(makeGif);$('#vidB').onclick=guard(makeVideo);
+
+/* ---------- update check ---------- */
+const APP_VERSION='3';
+(async()=>{try{const base='https://moistcaleb.github.io/Stick-Animation/',r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).version;
+ if(String(v)===APP_VERSION)return;const onSite=location.href.startsWith(base);$('#updA').href=base+'?v='+encodeURIComponent(v);
+ if(!onSite)$('#updT').textContent='A newer Stick Brawl is on the website. Your work here stays saved in this copy.';$('#upd').hidden=false}catch(e){}})();
 
 /* ---------- layout & boot ---------- */
 function fit(){const wr=$('#stageWrap'),stacked=matchMedia('(orientation:portrait) and (max-width:760px)').matches,pad=parseFloat(getComputedStyle(wr).paddingLeft)*2,aw=wr.clientWidth-pad,ah=stacked?1e9:wr.clientHeight-pad;

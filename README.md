@@ -27,3 +27,6 @@ You pose the **key frames**. The app draws the **in-betweens** from settings in 
 
 ## Shortcuts
 Space plays or pauses. ← and → step through frames. N adds a key frame. P toggles motion paths. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Delete removes the selected effect.
+
+## Releasing an update
+Bump `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value. Older copies then show an "Update" bar.
