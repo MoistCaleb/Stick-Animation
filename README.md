@@ -29,8 +29,13 @@ You pose the **key frames**. The app draws the **in-betweens** from settings in 
 - **Squash & stretch:** squash or stretch each pose, plus automatic stretch on fast moves.
 - **Exaggeration:** push or soften a pose.
 
+## Film strip
+- **Sections:** tap **Section** to start a named section at a key frame. Tap a section's header to hide or show it. Press and hold the header (or double-click it) to rename or remove it.
+- **Keys only** hides the in-betweens. A label like "+4" on a key counts its hidden in-betweens.
+- **Select**, then tap frames to pick several. On a computer you can also Shift-click or Ctrl-click. **Copy**, **Paste**, **Delete** and Ctrl+D (duplicate) work on the picked key frames, and keep their in-betweens and motion settings. Copied frames also paste into other projects.
+
 ## Shortcuts
-Space plays or pauses. ← and → step through frames. N adds a key frame. P toggles motion paths. C looks through the camera. + and − zoom the editor, and 0 resets it. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Delete removes the selected effect.
+Space plays or pauses. ← and → step through frames. N adds a key frame. P toggles motion paths. C looks through the camera. + and − zoom the editor, and 0 resets it. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Ctrl+C, Ctrl+V and Ctrl+D copy, paste and duplicate frames. Ctrl+A picks every frame and Esc clears the picks. Delete removes the selected effect or the picked frames.
 
 ## Releasing an update
 Bump `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value. Older copies then show an "Update" bar.

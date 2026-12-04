@@ -90,9 +90,9 @@ label.ck input{width:20px;height:20px;accent-color:var(--red)}
 .seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.seg .btn{grid-column:span 2;padding:0 2px;font-size:13px;min-height:36px}.seg .btn:nth-child(n+4){grid-column:span 3}
 #spacing{width:100%;height:54px;display:block}
 footer{background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:stretch;min-height:0}
-.tl{display:grid;grid-template-columns:repeat(2,auto);gap:5px;padding:7px 8px 7px 10px;align-content:center;border-right:1px solid var(--line)}
-.tl .btn{min-height:34px;padding:0 9px;font-size:13px}
-.tl #count{grid-column:1/-1;font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;white-space:nowrap;text-align:center}
+.tl{display:grid;grid-template-columns:repeat(5,auto);gap:5px;padding:7px 8px 7px 10px;align-content:center;border-right:1px solid var(--line)}
+.tl .btn{min-height:34px;padding:0 8px;font-size:13px}
+.tl #count{align-self:center;font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;white-space:nowrap;text-align:center}
 #strip{flex:1;display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding:8px 10px}
 .th{flex:none;padding:0;border:2px solid var(--line);border-radius:6px;background:#fff;position:relative;overflow:hidden}
 .th canvas{display:block;width:104px;height:58.5px}
@@ -100,6 +100,15 @@ footer{background:var(--panel);border-top:1px solid var(--line);display:flex;ali
 .th.ib{border-style:dashed}
 .th span{position:absolute;left:3px;bottom:2px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:0 4px}
 .th.on{border-color:var(--red);border-style:solid;box-shadow:0 0 0 2px var(--red)}
+.th.sel{outline:3px solid #2f7bff;outline-offset:-3px}
+.th.sel::after{content:"✓";position:absolute;right:3px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#2f7bff;color:#fff;font-size:11px;line-height:16px;text-align:center}
+.sec{flex:none;align-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:5px;min-width:70px;max-width:150px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);text-align:left;font-size:13px;font-weight:500;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sec .a{color:var(--red)}.sec .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec small{grid-column:1/-1;color:var(--mute);font-weight:400;font-size:11px}
+.sec.shut{background:var(--ink);color:var(--panel);border-color:var(--ink)}.sec.shut small{color:inherit;opacity:.7}
+.sec.on{box-shadow:inset 0 0 0 2px var(--red)}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1b1b1f;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
 .th em{position:absolute;right:3px;top:2px;font-size:10px;font-style:normal;background:var(--gold);color:#000;border-radius:4px;padding:0 3px}
 .th b{position:absolute;left:3px;top:1px;font-size:12px;color:var(--red);text-shadow:0 0 2px #fff}
 .th u{position:absolute;right:3px;bottom:2px;font-size:10px;text-decoration:none;background:#1b1b1f;color:#fff;border-radius:4px;padding:0 3px}
@@ -117,11 +126,11 @@ progress{width:100%;accent-color:var(--red)}
 .lab{display:inline}
 /* landscape, smaller screens */
 @media (max-width:1180px){.lab{display:none}.logo{font-size:22px}}
-@media (max-width:1000px){:root{--side:262px}}
+@media (max-width:1000px){:root{--side:262px}.tabs button{font-size:12px;padding-inline:0}}
 @media (max-width:880px){.logo{display:none}}
 @media (max-height:560px){:root{--bh:34px}.bar{padding:4px 8px;gap:4px}.btn{padding:0 8px;border-radius:8px}#stageWrap{padding:6px}
  .th canvas{width:80px;height:45px}.th.ib canvas{width:50px;height:28px}#strip{padding:5px 8px}.tl{padding:4px 6px}.tl .btn{min-height:30px}
- section{padding:10px;gap:8px}.tabs button{padding:8px 2px}#zoomBar .btn{min-height:30px;min-width:30px}}
+ section{padding:10px;gap:8px}.tabs button{padding:8px 2px}#zoomBar{right:4px;bottom:4px;padding:2px}#zoomBar .btn{min-height:28px;min-width:28px;padding:0 5px;font-size:13px}#zPct{min-width:3.4em;font-size:11px}.tl{grid-template-columns:repeat(5,auto)}.tl .btn{padding:0 6px;font-size:12px}}
 /* portrait phones: still usable, but nudge to rotate */
 @media (orientation:portrait) and (max-width:760px){
  body{overflow:auto;height:auto;min-height:100dvh;display:flex;flex-direction:column}
@@ -268,14 +277,27 @@ progress{width:100%;accent-color:var(--red)}
 <footer>
  <div class="tl">
   <button class="btn go" id="addFr" title="Add a key frame: copies this frame (N)">+ Key</button>
-  <button class="btn" id="delFr">Delete</button>
+  <button class="btn" id="selB" title="Select several frames. On a computer you can also Shift-click or Ctrl-click">Select</button>
+  <button class="btn" id="copyB" title="Copy the selected key frames with their in-betweens (Ctrl+C)">Copy</button>
+  <button class="btn" id="pasteB" title="Paste after this move (Ctrl+V)">Paste</button>
+  <button class="btn" id="secB" title="Start a named section at this key, or rename it">Section</button>
+  <button class="btn" id="delFr" title="Delete this frame, or the selected frames">Delete</button>
   <button class="btn" id="mvL" title="Move frame earlier" aria-label="Move frame earlier">◀</button>
   <button class="btn" id="mvR" title="Move frame later" aria-label="Move frame later">▶</button>
+  <button class="btn" id="koB" title="Show key frames only and hide the in-betweens">Keys only</button>
   <span id="count"></span>
  </div>
  <div id="strip"></div>
 </footer>
 
+<div id="toast" role="status"></div>
+<dialog id="secD"><div class="in">
+ <h2>Section</h2>
+ <label class="f">Name<input type="text" id="secName" maxlength="24"></label>
+ <p class="hint">A section starts at this key frame and runs until the next section. Tap its header in the film strip to hide or show it. Press and hold the header to rename it.</p>
+ <div class="g2"><button class="btn danger" id="secDel">Remove section</button><button class="btn go" id="secSave">Save</button></div>
+ <button class="btn" data-close>Cancel</button>
+</div></dialog>
 <dialog id="expD"><div class="in">
  <h2>Export your fight</h2>
  <p class="hint">A GIF loops anywhere and is easy to send. Video is smaller and sharper.</p>
@@ -306,6 +328,9 @@ progress{width:100%;accent-color:var(--red)}
   <dt>Space</dt><dd>Play / pause</dd>
   <dt>← →</dt><dd>Previous / next frame</dd>
   <dt>N</dt><dd>New key frame</dd>
+  <dt>Shift / Ctrl-click</dt><dd>Select several frames in the strip</dd>
+  <dt>Ctrl+C / V / D</dt><dd>Copy, paste or duplicate the selected key frames</dd>
+  <dt>Esc</dt><dd>Clear the frame selection</dd>
   <dt>P</dt><dd>Show or hide motion paths</dd>
   <dt>Ctrl+Z</dt><dd>Undo (Ctrl+Shift+Z redo)</dd>
   <dt>Delete</dt><dd>Removes the selected effect</dd>
@@ -420,7 +445,7 @@ function sampleProject(){
   [K('Win',420,'Down',810,{fx:[{id:nid(),type:'dust',x:735,y:452,s:1,r:0},{id:nid(),type:'text',t:'K.O.!',x:600,y:185,s:1.3,r:-6}],shake:1,hold:10,cam:{cx:640,cy:320,z:1.25,r:-3}}),0]];
  for(const [fr,n] of seq){P.frames.push(fr);for(let k=0;k<n;k++)P.frames.push(blankFrame())}
  const last=P.frames[P.frames.length-1];last.poses[b.id].sq=-.12;
- regen();anticipate(r.id,P.frames.indexOf(seq[2][0]),.3);regen();
+ regen();const ai=anticipate(r.id,P.frames.indexOf(seq[2][0]),.3);P.frames[0].sec={name:'Square up',open:1};if(ai>0)P.frames[ai].sec={name:'The hit',open:1};seq[4][0].sec={name:'Knockout',open:1};regen();
  return P}
 
 /* principle tools */
@@ -524,26 +549,83 @@ function draw(){ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.clearRect(0
  drawFrame(ctx,cur,{view:viewM(),edit:!playing&&!ct,onion:onion&&!playing,fx:playing,paths:paths&&!playing&&!ct,camFrame:!playing&&!camView,camHandles:ct});
  const fr=P.frames[cur],tags=[];if(!playing){if(ct)tags.push(camView?'Camera: drag to pan, pinch or scroll to zoom':'Camera: drag the red frame to move, a corner to zoom');else if(camView)tags.push('Looking through camera');tags.push(fr.key?'Key frame':'In-between (edit it to make a key)');if(fr.shake)tags.push('Shake');if(fr.flash)tags.push('Flash');if(fr.hold>1)tags.push('Hold ×'+fr.hold)}
  $('#badge').textContent=tags.join(' · ');$('#badge').hidden=!tags.length;
- $('#count').textContent=`${cur+1} / ${P.frames.length}`}
+ markCount()}
 
 /* ---------- timeline ---------- */
-const strip=$('#strip');
-function drawThumb(i){const b=strip.children[i];if(!b)return;const c=b.querySelector('canvas').getContext('2d');c.setTransform(192/W,0,0,108/H,0,0);drawFrame(c,i,{cam:1})}
-function renderTimeline(){const sl=strip.scrollLeft;
- strip.innerHTML=P.frames.map((fr,i)=>`<button class="th${fr.key?'':' ib'}${i===cur?' on':''}" data-i="${i}" aria-label="${fr.key?'Key frame':'In-between'} ${i+1}"><canvas width="192" height="108"></canvas>${fr.key?'<b>◆</b>':''}<span>${i+1}</span>${fr.key&&(fr.shake||fr.flash||fr.fx.length)?'<em>FX</em>':''}${fr.hold>1?`<u>×${fr.hold}</u>`:''}</button>`).join('');
- P.frames.forEach((_,i)=>drawThumb(i));strip.scrollLeft=sl;markCur()}
-function markCur(){for(const b of strip.children)b.classList.toggle('on',+b.dataset.i===cur);const b=strip.children[cur];
- if(b){const l=b.offsetLeft-strip.offsetLeft,r=l+b.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=l-strip.clientWidth/2+b.offsetWidth/2}}
-strip.addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;stop();go(+b.dataset.i)});
-function go(i){cur=Math.max(0,Math.min(P.frames.length-1,i));if(sel&&sel.t==='fx'&&!P.frames[cur].fx.some(e=>e.id===sel.id))sel=null;markCur();refresh();draw()}
+const strip=$('#strip'),thumbs=[];
+let fsel=new Set(),selMode=false,keysOnly=false,anchor=null,clip=null,lastLen=0,keepSel=false;
+try{clip=JSON.parse(localStorage.getItem('stickbrawl.clip'))}catch(e){}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1600)}
+function sections(){const out=[];P.frames.forEach((fr,i)=>{if(i===0||(fr.key&&fr.sec))out.push({i,sec:fr.sec||{name:'Start',open:1}})});out.forEach((x,k)=>x.end=out[k+1]?out[k+1].i:P.frames.length);return out}
+function gapLen(k){let n=0,j=k+1;while(j<P.frames.length&&!P.frames[j].key){n++;j++}return n}
+function drawThumb(i){const b=thumbs[i];if(!b)return;const c=b.querySelector('canvas').getContext('2d');c.setTransform(192/W,0,0,108/H,0,0);drawFrame(c,i,{cam:1})}
+function renderTimeline(){const sl=strip.scrollLeft,secs=sections(),showH=secs.length>1;let h='';thumbs.length=0;
+ for(const x of secs){const open=x.sec.open!==0;
+  if(showH)h+=`<button class="sec${open?'':' shut'}" data-sec="${x.i}" title="${open?'Hide':'Show'} this section. Press and hold to rename."><b class="a">${open?'▾':'▸'}</b><span class="nm"></span><small>${x.end-x.i} frames${open?'':' hidden'}</small></button>`;
+  if(!open)continue;
+  for(let i=x.i;i<x.end;i++){const fr=P.frames[i];if(keysOnly&&!fr.key)continue;const n=keysOnly&&fr.key?gapLen(i):0;
+   h+=`<button class="th${fr.key?'':' ib'}" data-i="${i}" aria-label="${fr.key?'Key frame':'In-between'} ${i+1}"><canvas width="192" height="108"></canvas>${fr.key?'<b>◆</b>':''}<span>${i+1}${n?' +'+n:''}</span>${fr.key&&(fr.shake||fr.flash||fr.fx.length)?'<em>FX</em>':''}${fr.hold>1?`<u>×${fr.hold}</u>`:''}</button>`}}
+ strip.innerHTML=h;
+ strip.querySelectorAll('.sec').forEach((b,k)=>b.querySelector('.nm').textContent=secs[k].sec.name);
+ strip.querySelectorAll('.th').forEach(b=>{const i=+b.dataset.i;thumbs[i]=b;drawThumb(i)});
+ strip.scrollLeft=sl;markCur()}
+function markCur(){strip.querySelectorAll('.th').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',i===cur);b.classList.toggle('sel',fsel.has(i))});
+ const secs=sections();strip.querySelectorAll('.sec').forEach(b=>{const x=secs.find(q=>q.i===+b.dataset.sec);b.classList.toggle('on',!!x&&cur>=x.i&&cur<x.end)});
+ const b=thumbs[cur]||thumbs[ownerKey(cur)]||strip.querySelector('.sec.on');
+ if(b){const l=b.offsetLeft-strip.offsetLeft,r=l+b.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=l-strip.clientWidth/2+b.offsetWidth/2}
+ markCount();
+ $('#copyB').disabled=false;$('#pasteB').disabled=!(clip&&clip.keys&&clip.keys.length)}
+function markCount(){$('#count').textContent=`${cur+1} / ${P.frames.length}`+(fsel.size?` · ${fsel.size} picked`:'')}
+let lpT=null,lpFired=false;
+strip.addEventListener('pointerdown',e=>{const h=e.target.closest('.sec');if(!h)return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;openSec(+h.dataset.sec)},550)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>strip.addEventListener(t,()=>clearTimeout(lpT)));
+strip.addEventListener('scroll',()=>clearTimeout(lpT),{passive:true});
+strip.addEventListener('dblclick',e=>{const h=e.target.closest('.sec');if(h)openSec(+h.dataset.sec)});
+strip.addEventListener('contextmenu',e=>{if(e.target.closest('.sec'))e.preventDefault()});
+strip.addEventListener('click',e=>{const h=e.target.closest('.sec');if(h){if(lpFired){lpFired=false;return}toggleSec(+h.dataset.sec);return}
+ const b=e.target.closest('.th');if(!b)return;stop();const i=+b.dataset.i;
+ if(e.shiftKey&&anchor!=null){const a=Math.min(anchor,i),z=Math.max(anchor,i);for(let k=a;k<=z;k++)fsel.add(k)}
+ else if(selMode||e.ctrlKey||e.metaKey){if(!fsel.size&&anchor!=null&&anchor!==i&&!selMode)fsel.add(anchor);fsel.has(i)?fsel.delete(i):fsel.add(i);anchor=i}
+ else{fsel.clear();anchor=i}
+ go(i)});
+function toggleSec(i){const fr=P.frames[i];fr.sec=fr.sec||{name:'Start',open:1};fr.sec.open=fr.sec.open===0?1:0;if(!fr.sec.open){const x=sections().find(q=>q.i===i);if(x)for(let k=x.i;k<x.end;k++)fsel.delete(k)}
+ persist(JSON.stringify(P));renderTimeline()}
+let secAt=0;
+function openSec(i){stop();secAt=i;const fr=P.frames[i];$('#secName').value=fr.sec?fr.sec.name:(i===0?'Start':'Section');$('#secDel').disabled=i===0||!fr.sec;$('#secD').showModal();$('#secName').select()}
+$('#secSave').onclick=()=>{const fr=P.frames[secAt],nm=$('#secName').value.trim()||'Section';fr.sec={...(fr.sec||{open:1}),name:nm};$('#secD').close();commit()};
+$('#secName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#secSave').click()}});
+$('#secDel').onclick=()=>{delete P.frames[secAt].sec;$('#secD').close();commit()};
+$('#secB').onclick=()=>{stop();ensureKey(cur);const o=ownerKey(cur),fr=P.frames[o];
+ if(o===0||fr.sec)return openSec(o);fr.sec={name:'Section '+(sections().length+1),open:1};commit();openSec(o)};
+$('#selB').onclick=()=>{selMode=!selMode;$('#selB').classList.toggle('on',selMode);if(!selMode){fsel.clear();markCur()}else{fsel.add(cur);anchor=cur;markCur();toast('Tap frames to pick them')}};
+$('#koB').onclick=()=>{keysOnly=!keysOnly;$('#koB').classList.toggle('on',keysOnly);renderTimeline()};
+function selKeys(){const s=fsel.size?[...fsel]:[cur];return[...new Set(s.map(i=>ownerKey(i)))].sort((a,b)=>a-b)}
+function copySel(){const ks=selKeys();clip={figs:P.figs.map(f=>f.id),keys:ks.map(k=>({fr:clone(P.frames[k]),n:gapLen(k)}))};
+ try{localStorage.setItem('stickbrawl.clip',JSON.stringify(clip))}catch(e){}markCur();toast(`Copied ${ks.length} key frame${ks.length>1?'s':''}`)}
+function pasteClip(){if(!clip||!clip.keys||!clip.keys.length)return;stop();const o=ownerKey(cur),at=o+1+gapLen(o),ref=P.frames[o],out=[];
+ const map={};(clip.figs||[]).forEach((id,k)=>{map[id]=fig(id)?id:(P.figs[k]&&!clip.figs.includes(P.figs[k].id)?P.figs[k].id:null)});
+ for(const {fr,n} of clip.keys){const f=clone(fr);delete f.sec;f.key=1;f.fx=(f.fx||[]).map(e=>({...e,id:nid()}));const poses={};
+  for(const id in f.poses){const to=map[id]===undefined?(fig(id)?id:null):map[id];if(to)poses[to]=f.poses[id]}
+  for(const g of P.figs)if(!poses[g.id]&&ref.poses[g.id])poses[g.id]=clone(ref.poses[g.id]);
+  f.poses=poses;out.push(f,...Array.from({length:n},blankFrame))}
+ P.frames.splice(at,0,...out);fsel=new Set(out.map((_,k)=>at+k));keepSel=true;cur=at;commit();toast(`Pasted ${clip.keys.length} key frame${clip.keys.length>1?'s':''}`)}
+function dupSel(){const ks=selKeys();copySel();cur=ks[ks.length-1];pasteClip()}
+function deleteSel(){stop();let idx=fsel.size?[...fsel]:[cur];
+ if(fsel.size&&keysOnly){const all=new Set();for(const i of idx){all.add(i);if(isKey(i))for(let k=1;k<=gapLen(i);k++)all.add(i+k)}idx=[...all]}
+ idx=idx.sort((a,b)=>b-a);if(idx.length>=P.frames.length)idx=idx.slice(0,P.frames.length-1);if(!idx.length)return;
+ for(const i of idx)P.frames.splice(i,1);cur=Math.min(idx[idx.length-1],P.frames.length-1);fsel.clear();if(sel&&sel.t==='fx')sel=null;commit()}
+$('#copyB').onclick=copySel;$('#pasteB').onclick=pasteClip;
+function go(i){cur=Math.max(0,Math.min(P.frames.length-1,i));if(sel&&sel.t==='fx'&&!P.frames[cur].fx.some(e=>e.id===sel.id))sel=null;
+ const x=sections().find(q=>cur>=q.i&&cur<q.end);if(x&&x.sec.open===0&&!playing){P.frames[x.i].sec.open=1;renderTimeline()}
+ markCur();refresh();draw()}
 
 /* ---------- history & save ---------- */
 let saveT;
 const persist=s=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('stickbrawl.v1',s)}catch(e){}},400)};
-function commit(){regen();cur=Math.min(cur,P.frames.length-1);hist=hist.slice(0,hi+1);hist.push(JSON.stringify(P));if(hist.length>150)hist.shift();hi=hist.length-1;
+function commit(){regen();cur=Math.min(cur,P.frames.length-1);if(!keepSel&&P.frames.length!==lastLen)fsel.clear();keepSel=false;lastLen=P.frames.length;hist=hist.slice(0,hi+1);hist.push(JSON.stringify(P));if(hist.length>150)hist.shift();hi=hist.length-1;
  persist(hist[hi]);renderTimeline();undoBtns();refresh();draw()}
 function undoBtns(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=hist.length-1}
-function restore(s){P=JSON.parse(s);cur=Math.min(cur,P.frames.length-1);if(sel&&(sel.t==='fig'?!fig(sel.id):!P.frames[cur].fx.some(e=>e.id===sel.id)))sel=null;renderTimeline();undoBtns();refresh();draw();persist(s)}
+function restore(s){P=JSON.parse(s);cur=Math.min(cur,P.frames.length-1);fsel.clear();lastLen=P.frames.length;if(sel&&(sel.t==='fig'?!fig(sel.id):!P.frames[cur].fx.some(e=>e.id===sel.id)))sel=null;renderTimeline();undoBtns();refresh();draw();persist(s)}
 function undo(){if(hi>0){hi--;restore(hist[hi])}}
 function redo(){if(hi<hist.length-1){hi++;restore(hist[hi])}}
 function load(p,reset){P=normalize(p);cur=0;sel=null;if(reset){hist=[];hi=-1}commit();$('#fps').value=P.fps}
@@ -647,7 +729,7 @@ function refresh(){
  if(e){$('#fxTextL').hidden=e.type!=='text';$('#fxText').value=e.t||'';$('#fxSize').value=e.s;$('#fxRot').value=e.r;$('#fxNext').disabled=nextKey(cur)<0}
  const fr=P.frames[cur];$('#frShake').checked=!!fr.shake;$('#frFlash').checked=!!fr.flash;
  document.querySelectorAll('#bgs button').forEach(b=>b.classList.toggle('on',b.dataset.bg===P.bg));$('#ground').checked=!!P.ground;
- $('#delFr').disabled=P.frames.length<2;$('#mvL').disabled=cur===0;$('#mvR').disabled=cur>=P.frames.length-1;
+ $('#delFr').disabled=P.frames.length<2;$('#delFr').textContent=fsel.size>1?`Delete ${fsel.size}`:'Delete';$('#mvL').disabled=cur===0;$('#mvR').disabled=cur>=P.frames.length-1;
  // motion tab
  const g=gapInfo(),has=g.nk>=0;
  $('#gapHead').innerHTML=has?`This move: <b>key ${g.o+1} → key ${g.nk+1}</b>`+(fr.key?'':`, on in-between ${cur-g.o} of ${g.n}`)
@@ -741,7 +823,7 @@ $('#ftB').onclick=()=>{if(!sel)return;const i=followThrough(sel.id,cur);if(i>=0)
 function addFrame(){stop();ensureKey(cur);const src=P.frames[cur],fr={...clone(src),key:1,hold:1,shake:0,flash:0,tw:clone(src.tw)};fr.fx=fr.fx.filter(e=>e.type==='text').map(e=>({...e,id:nid()}));
  P.frames.splice(cur+1,0,fr);cur++;if(sel&&sel.t==='fx')sel=null;commit()}
 $('#addFr').onclick=addFrame;
-$('#delFr').onclick=()=>{if(P.frames.length<2)return;stop();P.frames.splice(cur,1);cur=Math.min(cur,P.frames.length-1);if(sel&&sel.t==='fx')sel=null;commit()};
+$('#delFr').onclick=()=>{if(P.frames.length<2)return;deleteSel()};
 const move=d=>{const j=cur+d;if(j<0||j>=P.frames.length)return;ensureKey(cur);ensureKey(j);[P.frames[cur],P.frames[j]]=[P.frames[j],P.frames[cur]];cur=j;commit()};
 $('#mvL').onclick=()=>move(-1);$('#mvR').onclick=()=>move(1);
 let last=0,acc=0;
@@ -758,9 +840,12 @@ tog('#loop',()=>loop,v=>loop=v);tog('#onion',()=>onion,v=>onion=v);tog('#ik',()=
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;const k=e.key,m=e.ctrlKey||e.metaKey;
  if(m&&k.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(m&&k.toLowerCase()==='y'){e.preventDefault();redo()}
+ else if(m&&k.toLowerCase()==='c'){e.preventDefault();copySel()}else if(m&&k.toLowerCase()==='v'){e.preventDefault();pasteClip()}else if(m&&k.toLowerCase()==='d'){e.preventDefault();dupSel()}
+ else if(m&&k.toLowerCase()==='a'){e.preventDefault();fsel=new Set(P.frames.map((_,i)=>i));markCur();refresh()}else if(k==='Escape'){fsel.clear();markCur();refresh()}
+ else if(m){}
  else if(k===' '){e.preventDefault();play()}else if(k==='ArrowLeft'){stop();go(cur-1)}else if(k==='ArrowRight'){stop();go(cur+1)}
  else if(k==='n'||k==='N')addFrame();else if(k==='c'||k==='C')togCam();else if(k==='+'||k==='=')zoomView(W/2,H/2,1.25);else if(k==='-')zoomView(W/2,H/2,.8);else if(k==='0')$('#zFit').click();else if(k==='p'||k==='P')$('#paths').click();
- else if((k==='Delete'||k==='Backspace')&&sel&&sel.t==='fx'){actions.fxDel();commit()}});
+ else if((k==='Delete'||k==='Backspace')&&sel&&sel.t==='fx'){actions.fxDel();commit()}else if((k==='Delete'||k==='Backspace')&&fsel.size){deleteSel()}});
 $('#rotX').onclick=()=>$('#rotate').remove();
 
 /* ---------- dialogs ---------- */
@@ -817,7 +902,7 @@ let busy=false;const guard=fn=>async()=>{if(busy)return;busy=true;$('#gifB').dis
 $('#gifB').onclick=guard(makeGif);$('#vidB').onclick=guard(makeVideo);
 
 /* ---------- update check ---------- */
-const APP_VERSION='5';
+const APP_VERSION='6';
 (async()=>{try{const base='https://moistcaleb.github.io/Stick-Animation/',r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).version;
  if(String(v)===APP_VERSION)return;const onSite=location.href.startsWith(base);$('#updA').href=base+'?v='+encodeURIComponent(v);
  if(!onSite)$('#updT').textContent='A newer Stick Brawl is on the website. Your work here stays saved in this copy.';$('#upd').hidden=false}catch(e){}})();
