@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick Brawl Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a scrappy fight-comic workshop, quick and playful, never fussy
+   IDEA: an animator's light table: paper stage in the middle, film strip below
+   PICTURE: the stage itself, with two fighters mid-brawl on load
+   COLOUR and TYPE: graphite chrome, paper stage, one hot red accent; Bangers for the name, Rubik for controls
+   LAYOUT: top bar, stage + side panel, film strip at the bottom; panel drops under the stage on narrow screens */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e7e4de,#17181c);--panel:light-dark(#f6f4f0,#212227);--panel2:light-dark(#ebe8e2,#2a2c32);
+ --ink:light-dark(#1b1b1f,#ecebe8);--mute:light-dark(#66646a,#9c9ba3);--line:light-dark(#d2cec6,#34363d);
+ --red:#e8382b;--redk:light-dark(#c42a1f,#ff5a4c);--gold:#f5b81c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:28px/1 Bangers,Impact,sans-serif;letter-spacing:.5px;margin-right:8px;white-space:nowrap}
+.logo b{color:var(--red);font-weight:400}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.btn{min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;min-width:84px}
+.btn.wide{width:100%}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.grow{flex:1}
+select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 8px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+#stageWrap{display:flex;align-items:center;justify-content:center;padding:14px;min-height:0;position:relative}
+#cv{display:block;background:#fff;border-radius:6px;box-shadow:0 1px 0 var(--line),0 12px 30px rgba(0,0,0,.25);touch-action:none}
+#badge{position:absolute;left:22px;top:20px;font-size:12px;background:rgba(0,0,0,.55);color:#fff;padding:3px 8px;border-radius:20px;pointer-events:none}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:12px 4px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+section{padding:12px;display:none;flex-direction:column;gap:10px}
+section.on{display:flex}
+.lbl{font-size:13px;color:var(--mute);margin-top:4px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.g3 .btn,.g2 .btn{padding:0 6px;font-size:14px}
+.row{display:flex;gap:8px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);flex:1}
+label.f input:not([type]),label.f select,label.f input[type=text]{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;font-size:16px;color:var(--ink)}
+input[type=color]{width:52px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:3px}
+label.sl{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;font-size:13px;color:var(--mute)}
+input[type=range]{accent-color:var(--red);height:32px}
+label.ck{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+label.ck input{width:20px;height:20px;accent-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 8px;border-radius:20px;border:1px solid var(--line);background:var(--panel2)}
+.chip i{width:16px;height:16px;border-radius:50%;display:block}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.hint{color:var(--mute);font-size:13px;margin:0}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.swatches button{height:44px;border-radius:10px;border:2px solid var(--line)}
+.swatches button.on{border-color:var(--red)}
+.danger{color:var(--redk)}
+footer{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column}
+.tl{display:flex;gap:6px;padding:8px 10px 0;align-items:center;flex-wrap:wrap}
+#count{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;margin-left:auto;white-space:nowrap}
+#strip{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 10px;scroll-behavior:smooth}
+.th{flex:none;padding:0;border:2px solid var(--line);border-radius:6px;background:#fff;position:relative;overflow:hidden}
+.th canvas{display:block;width:96px;height:54px}
+.th span{position:absolute;left:3px;bottom:2px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:0 4px}
+.th.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.th em{position:absolute;right:3px;top:2px;font-size:10px;font-style:normal;background:var(--gold);color:#000;border-radius:4px;padding:0 3px}
+dialog{border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:18px;display:flex;flex-direction:column;gap:12px}
+dialog h2{font:32px/1 Bangers,Impact,sans-serif;margin:0;letter-spacing:.5px}
+dialog img,dialog video{max-width:100%;border-radius:8px;background:#fff;display:block}
+textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:13px ui-monospace,monospace;padding:8px}
+progress{width:100%;accent-color:var(--red)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
+.keys dt{font-weight:700}.keys dd{margin:0;color:var(--mute)}
+@media (max-width:860px){
+ body{overflow:auto;height:auto;min-height:100%;display:flex;flex-direction:column}
+ main{display:contents}
+ #stageWrap{order:1}footer{order:2;border-bottom:1px solid var(--line)}aside{order:3}
+ .bar{gap:4px;padding:6px}.bar .btn{padding:0 9px}
+ #stageWrap{padding:8px}
+ aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ .logo{font-size:24px}
+ .hideS{display:none}
+}
+@media (prefers-reduced-motion:reduce){#strip{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="bar">
+ <div class="logo">Stick <b>Brawl</b> Studio</div>
+ <button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+ <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+ <span class="sep hideS"></span>
+ <button class="btn" id="prev" title="Previous frame (←)" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+ <button class="btn go" id="play" title="Play / pause (Space)">▶ Play</button>
+ <button class="btn" id="next" title="Next frame (→)" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+ <select id="fps" title="Playback speed" aria-label="Frames per second"></select>
+ <button class="btn on" id="loop" title="Loop playback">Loop</button>
+ <span class="sep hideS"></span>
+ <button class="btn on" id="onion" title="Show the previous frame faintly">Onion skin</button>
+ <button class="btn" id="ik" title="Drag hands and feet and the elbow/knee bends on its own">Easy limbs</button>
+ <span class="grow"></span>
+ <button class="btn" id="helpB">Help</button>
+ <button class="btn" id="projB">Project</button>
+ <button class="btn go" id="expB">Export</button>
+</header>
+
+<main>
+ <div id="stageWrap"><canvas id="cv" width="1920" height="1080"></canvas><div id="badge"></div></div>
+ <aside>
+  <nav class="tabs" role="tablist">
+   <button data-tab="fig" class="on">Fighters</button><button data-tab="fx">Effects</button><button data-tab="frame">Frame</button><button data-tab="scene">Scene</button>
+  </nav>
+  <section id="tab-fig" class="on">
+   <div class="chips" id="figList"></div>
+   <button class="btn wide" id="addFig">+ Add fighter</button>
+   <p class="hint" id="figHint">Tap a joint on a fighter to select it. Drag the red hip dot to move them.</p>
+   <div id="figProps" style="display:contents">
+    <div class="lbl">Quick poses</div>
+    <div class="g3" id="presets"></div>
+    <div class="lbl">Body</div>
+    <div class="g3">
+     <button class="btn" data-a="flip">Flip</button><button class="btn" data-a="rotL">⟲ Spin</button><button class="btn" data-a="rotR">Spin ⟳</button>
+     <button class="btn" data-a="copyPose">Copy pose</button><button class="btn" data-a="pastePose">Paste pose</button><button class="btn" data-a="hide" id="hideB">Hide here</button>
+    </div>
+    <div class="row"><label class="f">Name<input type="text" id="fName" maxlength="20"></label><label class="f" style="flex:none">Color<input type="color" id="fColor"></label></div>
+    <label class="sl">Size<input type="range" id="fScale" min="0.5" max="2.2" step="0.05"></label>
+    <label class="sl">Line width<input type="range" id="fThick" min="2" max="16" step="0.5"></label>
+    <label class="sl">Head size<input type="range" id="fHead" min="0.5" max="2" step="0.05"></label>
+    <div class="row"><label class="f">Weapon<select id="fWeapon"><option value="none">None</option><option value="sword">Sword</option><option value="blade">Energy blade</option><option value="staff">Staff</option><option value="spear">Spear</option></select></label><label class="f" style="flex:none">Weapon color<input type="color" id="fWColor"></label></div>
+    <div class="g3"><button class="btn" data-a="front">To front</button><button class="btn" data-a="back">To back</button><button class="btn danger" data-a="delFig">Delete</button></div>
+   </div>
+  </section>
+  <section id="tab-fx">
+   <div class="lbl">Add to this frame</div>
+   <div class="g3" id="fxAdd"></div>
+   <p class="hint" id="fxHint">Effects belong to one frame. Tap the small blue dot in an effect to select and drag it.</p>
+   <div id="fxProps" style="display:contents">
+    <label class="f" id="fxTextL">Text<input type="text" id="fxText" maxlength="16"></label>
+    <label class="sl">Size<input type="range" id="fxSize" min="0.3" max="3" step="0.05"></label>
+    <label class="sl">Rotate<input type="range" id="fxRot" min="-180" max="180" step="1"></label>
+    <div class="g2"><button class="btn" data-a="fxNext" id="fxNext">Copy to next frame</button><button class="btn danger" data-a="fxDel">Delete effect</button></div>
+   </div>
+  </section>
+  <section id="tab-frame">
+   <div class="lbl">Impact on this frame (shows when playing)</div>
+   <label class="ck"><input type="checkbox" id="frShake"> Camera shake</label>
+   <label class="ck"><input type="checkbox" id="frFlash"> White flash</label>
+   <div class="lbl">In-betweens</div>
+   <p class="hint">Fill the gap between this frame and the next one with smooth in-between frames.</p>
+   <div class="row"><label class="f">How many<select id="twN"></select></label><label class="ck" style="flex:none"><input type="checkbox" id="twEase" checked> Ease</label></div>
+   <button class="btn wide" id="tweenB">Tween to next frame</button>
+   <div class="lbl">Frame</div>
+   <div class="g2"><button class="btn" data-a="dupEnd">Hold frame ×3</button><button class="btn" data-a="clearFx">Clear effects</button></div>
+  </section>
+  <section id="tab-scene">
+   <div class="lbl">Background</div>
+   <div class="swatches" id="bgs"></div>
+   <label class="ck"><input type="checkbox" id="ground"> Show ground</label>
+   <div class="lbl">Tips</div>
+   <p class="hint">Turn on Easy limbs to drag a hand or foot and have the elbow or knee follow. Onion skin shows the last frame in ghost lines so motion lines up.</p>
+  </section>
+ </aside>
+</main>
+
+<footer>
+ <div class="tl">
+  <button class="btn go" id="addFr" title="Copy this frame and move to it (N)">+ Frame</button>
+  <button class="btn" id="delFr">Delete frame</button>
+  <button class="btn" id="mvL" title="Move frame earlier" aria-label="Move frame earlier">◀ Move</button>
+  <button class="btn" id="mvR" title="Move frame later" aria-label="Move frame later">Move ▶</button>
+  <span id="count"></span>
+ </div>
+ <div id="strip"></div>
+</footer>
+
+<dialog id="expD"><div class="in">
+ <h2>Export your fight</h2>
+ <p class="hint">A GIF loops anywhere and is easy to send. Video is smaller and sharper.</p>
+ <div class="g2"><button class="btn go" id="gifB">Make GIF</button><button class="btn" id="vidB">Make video</button></div>
+ <progress id="prog" value="0" max="1" hidden></progress>
+ <div id="expOut"></div>
+ <button class="btn" data-close>Close</button>
+</div></dialog>
+
+<dialog id="projD"><div class="in">
+ <h2>Project</h2>
+ <p class="hint">Your work saves in this browser automatically. Keep a copy as a file to move it between devices.</p>
+ <div class="g2"><button class="btn" id="saveF">Save to file</button><button class="btn" id="copyJ">Copy project</button></div>
+ <div class="g2"><label class="btn">Open file…<input type="file" id="openF" accept=".json,.stick,application/json" hidden></label><button class="btn" id="pasteJ">Load pasted text</button></div>
+ <textarea id="projTxt" placeholder="Paste a copied project here, then tap Load pasted text"></textarea>
+ <div id="projMsg" class="hint"></div>
+ <div class="g2"><button class="btn danger" id="newP">New empty project</button><button class="btn" id="sampleP">Load sample fight</button></div>
+ <button class="btn" data-close>Close</button>
+</div></dialog>
+
+<dialog id="helpD"><div class="in">
+ <h2>How it works</h2>
+ <dl class="keys">
+  <dt>Drag a joint</dt><dd>Bends that limb around its parent joint</dd>
+  <dt>Red hip dot</dt><dd>Moves the whole fighter</dd>
+  <dt>+ Frame</dt><dd>Copies the frame so you nudge the next pose</dd>
+  <dt>Tween</dt><dd>Fills in smooth frames between two poses</dd>
+  <dt>Space</dt><dd>Play / pause</dd>
+  <dt>← →</dt><dd>Previous / next frame</dd>
+  <dt>N</dt><dd>New frame</dd>
+  <dt>Ctrl+Z</dt><dd>Undo (Ctrl+Shift+Z redo)</dd>
+  <dt>Delete</dt><dd>Removes the selected effect</dd>
+ </dl>
+ <button class="btn" data-close>Got it</button>
+</div></dialog>
+
+<script>
+{
+const W=960,H=540,GY=470,D=Math.PI/180,TAU=Math.PI*2;
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+
+/* ---------- skeleton ---------- */
+const BONES=[
+ {n:'neck',p:'hip',l:52},{n:'head',p:'neck',l:18},
+ {n:'elbowL',p:'neck',l:30},{n:'handL',p:'elbowL',l:30},
+ {n:'kneeL',p:'hip',l:36},{n:'footL',p:'kneeL',l:36},
+ {n:'kneeR',p:'hip',l:36},{n:'footR',p:'kneeR',l:36},
+ {n:'elbowR',p:'neck',l:30},{n:'handR',p:'elbowR',l:30},
+ {n:'weapon',p:'handR',l:60}];
+const BI={};BONES.forEach(b=>BI[b.n]=b);
+const DESC={};BONES.forEach(b=>DESC[b.n]=[]);
+BONES.forEach(b=>{let p=b.p;while(p!=='hip'){DESC[p].push(b.n);p=BI[p].p}});
+const WEAP={none:{l:0},sword:{l:64,c:'#b9c2ca'},blade:{l:70,c:'#32d6ff'},staff:{l:64,c:'#8a5a2b'},spear:{l:84,c:'#7a5230'}};
+const PRESETS={
+ Stand:{neck:-90,head:-90,elbowR:80,handR:95,elbowL:100,handL:85,kneeR:82,footR:92,kneeL:98,footL:88,weapon:30},
+ Guard:{neck:-78,head:-82,elbowR:35,handR:-55,elbowL:75,handL:-75,kneeR:55,footR:100,kneeL:122,footL:95,weapon:-40},
+ Punch:{neck:-70,head:-76,elbowR:-6,handR:-3,elbowL:80,handL:-95,kneeR:50,footR:95,kneeL:128,footL:112,weapon:-8},
+ Kick:{neck:-118,head:-105,elbowR:20,handR:-40,elbowL:160,handL:140,kneeR:-8,footR:-12,kneeL:92,footL:88,weapon:-60},
+ Block:{neck:-84,head:-88,elbowR:30,handR:-110,elbowL:45,handL:-100,kneeR:60,footR:95,kneeL:115,footL:95,weapon:-100},
+ Jump:{neck:-85,head:-85,elbowR:-35,handR:-75,elbowL:-145,handL:-110,kneeR:20,footR:115,kneeL:60,footL:150,weapon:-80},
+ Hit:{neck:-128,head:-145,elbowR:15,handR:50,elbowL:-10,handL:30,kneeR:70,footR:105,kneeL:105,footL:95,weapon:60},
+ Down:{neck:182,head:185,elbowR:160,handR:200,elbowL:205,handL:235,kneeR:-10,footR:5,kneeL:8,footL:-4,weapon:120},
+ Win:{neck:-90,head:-92,elbowR:-35,handR:-80,elbowL:110,handL:80,kneeR:75,footR:92,kneeL:105,footL:88,weapon:-90}};
+const FXT={burst:'Burst',text:'Text',slash:'Slash',dust:'Dust',lines:'Speed lines',star:'Dizzy'};
+const BGS={
+ paper:{n:'Paper',top:'#fbfaf7',bot:'#fbfaf7',gr:'#e3ded4',gl:'#9d978b'},
+ sky:{n:'Sky',top:'#7cc4ff',bot:'#e4f4ff',gr:'#7fc06b',gl:'#4f8f45'},
+ dusk:{n:'Dusk',top:'#3a2a6e',bot:'#ff8a5c',gr:'#2b1f3f',gl:'#16101f'},
+ night:{n:'Night',top:'#090d24',bot:'#2a3266',gr:'#141833',gl:'#3b4380',stars:1},
+ dojo:{n:'Dojo',top:'#ecd7ad',bot:'#e2c793',gr:'#b27a45',gl:'#7d522b',dojo:1}};
+const COLORS=['#e0322b','#2563eb','#16a34a','#111111','#9333ea','#f59e0b','#0891b2','#db2777'];
+
+/* ---------- state ---------- */
+let P,cur=0,sel=null,playing=false,loop=true,onion=true,ik=false,poseClip=null,hist=[],hi=-1,tab='fig';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const nid=()=>'i'+(P.nid++);
+const fig=id=>P.figs.find(f=>f.id===id);
+const blen=(f,n)=>(n==='head'?BI.head.l*f.head:n==='weapon'?WEAP[f.weapon].l:BI[n].l)*f.scale;
+function fk(f,p){const j={hip:{x:p.x,y:p.y}};for(const b of BONES){const q=j[b.p],a=p.a[b.n],l=blen(f,b.n);j[b.n]={x:q.x+Math.cos(a)*l,y:q.y+Math.sin(a)*l}}return j}
+function lowest(f,p){const j=fk(f,p);let m=-1e9;for(const k in j){if(k==='weapon')continue;m=Math.max(m,j[k].y+(k==='head'?blen(f,'head'):0))}return m+f.thick*f.scale/2}
+function presetAngles(name,mir){const s=PRESETS[name],a={};for(const k in s)a[k]=(mir?180-s[k]:s[k])*D;return a}
+function makePose(f,name,x,mir,ground=GY){const p={x,y:0,a:presetAngles(name,mir),m:mir?1:0,vis:1};p.y+=ground-lowest(f,p);return p}
+function newFig(i,o={}){return Object.assign({id:nid(),name:'Fighter '+(i+1),color:COLORS[i%COLORS.length],thick:7,head:1,scale:1.3,weapon:'none',wcolor:WEAP.sword.c},o)}
+
+function blankProject(){P={v:1,nid:1,fps:12,bg:'paper',ground:1,figs:[],frames:[]};const f=newFig(3,{name:'Fighter 1'});P.figs.push(f);P.frames.push({poses:{[f.id]:makePose(f,'Stand',W/2,0)},fx:[],shake:0,flash:0});return P}
+function sampleProject(){
+ P={v:1,nid:1,fps:12,bg:'dojo',ground:1,figs:[],frames:[]};
+ const r=newFig(0,{name:'Red'}),b=newFig(1,{name:'Blue',weapon:'staff',wcolor:'#8a5a2b'});P.figs.push(r,b);
+ const K=(rp,rx,bp,bx,o={})=>({poses:{[r.id]:makePose(r,rp,rx,0,o.ry??GY),[b.id]:makePose(b,bp,bx,1,o.by??GY)},fx:o.fx||[],shake:o.shake||0,flash:o.flash||0});
+ const keys=[
+  [K('Guard',300,'Guard',650),3],
+  [K('Guard',370,'Block',640),2],
+  [K('Punch',420,'Guard',610),1],
+  [K('Punch',450,'Hit',600,{fx:[{id:nid(),type:'burst',x:532,y:255,s:.9,r:0}],shake:1,flash:1}),0],
+  [K('Punch',450,'Hit',640,{fx:[{id:nid(),type:'text',t:'POW!',x:560,y:170,s:1,r:-12},{id:nid(),type:'burst',x:545,y:260,s:.6,r:20}],shake:1}),0],
+  [K('Guard',430,'Hit',720,{by:GY-60,fx:[{id:nid(),type:'lines',x:620,y:300,s:1,r:0}]}),3],
+  [K('Win',420,'Down',800,{fx:[{id:nid(),type:'dust',x:870,y:452,s:1,r:0},{id:nid(),type:'text',t:'K.O.!',x:620,y:140,s:1.4,r:-6}],shake:1}),0]];
+ for(const [fr,n] of keys){P.frames.push(fr);if(n){P.frames.push(...Array.from({length:n},(_,k)=>null))}}
+ // fill tween gaps
+ for(let i=0;i<P.frames.length;i++){if(P.frames[i])continue;let j=i;while(!P.frames[j])j++;const A=P.frames[i-1],B=P.frames[j],n=j-i;
+  for(let k=1;k<=n;k++)P.frames[i+k-1]=tweenFrame(A,B,ease(k/(n+1)));i=j}
+ const last=P.frames[P.frames.length-1];for(let k=0;k<6;k++)P.frames.push({...clone(last),shake:0,flash:0});
+ return P}
+const ease=t=>t*t*(3-2*t);
+function lerpAng(a,b,t){const d=((b-a)%TAU+TAU*1.5)%TAU-Math.PI;return a+d*t}
+function tweenFrame(A,B,t){const poses={};for(const id in B.poses){const a=A.poses[id],b=B.poses[id];if(!a){poses[id]=clone(b);continue}
+ const ang={};for(const k in b.a)ang[k]=lerpAng(a.a[k],b.a[k],t);poses[id]={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,a:ang,m:t<.5?a.m:b.m,vis:t<.5?a.vis:b.vis}}
+ return{poses,fx:[],shake:0,flash:0}}
+
+/* ---------- drawing ---------- */
+function drawBg(c){const g=BGS[P.bg]||BGS.paper;const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,g.top);gr.addColorStop(1,g.bot);c.fillStyle=gr;c.fillRect(-40,-40,W+80,H+80);
+ if(g.stars){c.fillStyle='#fff';for(let i=0;i<70;i++){const x=(i*137.5)%W,y=(i*71.3)%(GY-40),r=(i%3)*.5+.6;c.globalAlpha=.35+(i%5)*.12;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.globalAlpha=1;
+  c.fillStyle='#f3f0d8';c.beginPath();c.arc(810,90,34,0,TAU);c.fill()}
+ if(g.dojo){c.strokeStyle='rgba(120,80,40,.35)';c.lineWidth=6;for(let x=60;x<W;x+=180){c.beginPath();c.moveTo(x,0);c.lineTo(x,GY);c.stroke()}c.lineWidth=3;c.beginPath();c.moveTo(0,110);c.lineTo(W,110);c.stroke()}
+ if(P.ground){c.fillStyle=g.gr;c.fillRect(-40,GY,W+80,H-GY+40);c.strokeStyle=g.gl;c.lineWidth=3;c.beginPath();c.moveTo(-40,GY);c.lineTo(W+40,GY);c.stroke();
+  if(g.dojo){c.lineWidth=1.5;for(let x=-20;x<W;x+=70){c.beginPath();c.moveTo(x,GY);c.lineTo(x-30,H);c.stroke()}}}}
+function drawFigure(c,f,p,o={}){
+ const j=fk(f,p),lw=f.thick*f.scale,col=o.col||f.color;
+ c.save();c.globalAlpha=o.alpha??1;c.lineCap='round';c.lineJoin='round';
+ const seg=(a,b)=>{c.moveTo(j[a].x,j[a].y);c.lineTo(j[b].x,j[b].y)};
+ const wd=f.weapon!=='none'&&!o.ghost?WEAP[f.weapon]:null;
+ if(wd&&f.weapon==='staff'||wd&&f.weapon==='spear'){drawWeapon(c,f,j,p,lw)}
+ c.strokeStyle=col;c.lineWidth=lw;c.beginPath();
+ seg('neck','elbowL');seg('elbowL','handL');seg('hip','kneeL');seg('kneeL','footL');seg('hip','neck');seg('hip','kneeR');seg('kneeR','footR');seg('neck','elbowR');seg('elbowR','handR');c.stroke();
+ c.fillStyle=col;c.beginPath();c.arc(j.head.x,j.head.y,blen(f,'head'),0,TAU);c.fill();
+ if(wd&&(f.weapon==='sword'||f.weapon==='blade'))drawWeapon(c,f,j,p,lw);
+ c.restore();
+ if(o.edit){const s=o.selected,R=s?6.5:4.5;c.save();c.globalAlpha=s?1:.55;
+  for(const k in j){if(k==='weapon'&&f.weapon==='none')continue;c.beginPath();c.arc(j[k].x,j[k].y,k==='hip'?R+1.5:R,0,TAU);
+   c.fillStyle=k==='hip'?'#ff2d20':k==='weapon'?'#22c3ff':'#ffb020';c.fill();c.lineWidth=1.5;c.strokeStyle='#1a1a1a';c.stroke()}c.restore()}}
+function drawWeapon(c,f,j,p,lw){const a=p.a.weapon,h=j.handR,dx=Math.cos(a),dy=Math.sin(a),L=blen(f,'weapon'),t=j.weapon,wc=f.wcolor;
+ c.save();c.lineCap='round';
+ if(f.weapon==='sword'){c.strokeStyle='#2a2a2a';c.lineWidth=lw*.9;c.beginPath();c.moveTo(h.x-dx*9,h.y-dy*9);c.lineTo(h.x+dx*4,h.y+dy*4);c.stroke();
+  c.lineWidth=lw*.6;c.beginPath();c.moveTo(h.x+dx*5-dy*10,h.y+dy*5+dx*10);c.lineTo(h.x+dx*5+dy*10,h.y+dy*5-dx*10);c.stroke();
+  c.lineCap='butt';c.strokeStyle='#3a3f45';c.lineWidth=lw*.75+2;c.beginPath();c.moveTo(h.x+dx*6,h.y+dy*6);c.lineTo(t.x,t.y);c.stroke();
+  c.strokeStyle=wc;c.lineWidth=lw*.75;c.beginPath();c.moveTo(h.x+dx*6,h.y+dy*6);c.lineTo(t.x-dx*2,t.y-dy*2);c.stroke()}
+ else if(f.weapon==='blade'){c.strokeStyle='#333';c.lineWidth=lw;c.beginPath();c.moveTo(h.x-dx*10,h.y-dy*10);c.lineTo(h.x+dx*5,h.y+dy*5);c.stroke();
+  c.shadowColor=wc;c.shadowBlur=18;c.strokeStyle=wc;c.lineWidth=lw*1.1;c.beginPath();c.moveTo(h.x+dx*6,h.y+dy*6);c.lineTo(t.x,t.y);c.stroke();
+  c.shadowBlur=0;c.strokeStyle='#fff';c.lineWidth=lw*.4;c.stroke()}
+ else{const back=f.weapon==='staff'?L:L*.35;c.strokeStyle=wc;c.lineWidth=lw*.7;c.beginPath();c.moveTo(h.x-dx*back,h.y-dy*back);c.lineTo(t.x,t.y);c.stroke();
+  if(f.weapon==='spear'){c.fillStyle='#c9d0d6';c.strokeStyle='#3a3f45';c.lineWidth=1.5;const s=lw*1.1;c.beginPath();c.moveTo(t.x+dx*s*2.6,t.y+dy*s*2.6);c.lineTo(t.x-dy*s,t.y+dx*s);c.lineTo(t.x+dy*s,t.y-dx*s);c.closePath();c.fill();c.stroke()}}
+ c.restore()}
+function star(c,n,r1,r2){c.beginPath();for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=i*Math.PI/n-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath()}
+function drawFx(c,e,edit,selected){c.save();c.translate(e.x,e.y);c.rotate(e.r*D);c.scale(e.s,e.s);c.lineJoin='round';c.lineCap='round';
+ switch(e.type){
+  case'burst':star(c,11,58,26);c.fillStyle='#ffd23f';c.fill();c.lineWidth=4;c.strokeStyle='#ff5a1f';c.stroke();star(c,11,30,14);c.fillStyle='#fff6c4';c.fill();break;
+  case'text':c.font='64px Bangers, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=10;c.strokeStyle='#1b1b1b';c.strokeText(e.t,0,0);c.fillStyle='#ffd23f';c.fillText(e.t,0,0);c.lineWidth=2;c.strokeStyle='#ff5a1f';c.strokeText(e.t,0,0);break;
+  case'slash':c.beginPath();c.arc(0,0,64,-1.15,1.15);c.arc(-22,0,58,1.05,-1.05,true);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=2.5;c.strokeStyle='#30343a';c.stroke();break;
+  case'dust':c.fillStyle='rgba(170,160,150,.75)';c.strokeStyle='rgba(90,80,70,.6)';c.lineWidth=2;for(const [x,y,r] of [[-50,6,16],[-24,-4,22],[6,-8,26],[38,-2,20],[62,6,14],[-6,8,18],[24,8,16]]){c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke()}break;
+  case'lines':c.strokeStyle='rgba(40,40,46,.55)';c.lineWidth=3;for(const [y,x1,x2] of [[-60,-70,40],[-36,-90,70],[-12,-60,30],[12,-100,60],[36,-70,50],[60,-80,20]]){c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke()}break;
+  case'star':for(let i=0;i<4;i++){c.save();c.rotate(i*TAU/4);c.translate(40,0);c.rotate(-i);star(c,5,13,6);c.fillStyle='#ffd23f';c.fill();c.lineWidth=2;c.strokeStyle='#b8860b';c.stroke();c.restore()}
+   c.beginPath();c.ellipse(0,0,40,14,0,0,TAU);c.strokeStyle='rgba(60,60,60,.35)';c.lineWidth=2;c.setLineDash([5,6]);c.stroke();break}
+ c.restore();
+ if(edit){c.save();c.beginPath();c.arc(e.x,e.y,6,0,TAU);c.fillStyle='#22c3ff';c.fill();c.strokeStyle='#1a1a1a';c.lineWidth=1.5;c.stroke();
+  if(selected){c.setLineDash([6,5]);c.strokeStyle='#22c3ff';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,fxRad(e),0,TAU);c.stroke()}c.restore()}}
+const fxRad=e=>(e.type==='text'?70:62)*e.s;
+function shakeOff(i){const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*12345.678;return[(a-Math.floor(a)-.5)*26,(b-Math.floor(b)-.5)*18]}
+function drawFrame(c,i,o={}){const fr=P.frames[i];if(!fr)return;c.save();
+ if(o.fx&&fr.shake){const[x,y]=shakeOff(i);c.translate(x,y)}
+ drawBg(c);
+ if(o.onion&&i>0){const pv=P.frames[i-1];for(const f of P.figs){const p=pv.poses[f.id];if(p&&p.vis)drawFigure(c,f,p,{alpha:.22,ghost:1})}}
+ for(const f of P.figs){const p=fr.poses[f.id];if(!p)continue;
+  if(p.vis)drawFigure(c,f,p,{edit:o.edit,selected:sel&&sel.t==='fig'&&sel.id===f.id});
+  else if(o.edit&&sel&&sel.id===f.id)drawFigure(c,f,p,{alpha:.15,edit:1,selected:1})}
+ for(const e of fr.fx)drawFx(c,e,o.edit,sel&&sel.t==='fx'&&sel.id===e.id);
+ c.restore();
+ if(o.fx&&fr.flash){c.fillStyle='rgba(255,255,255,.7)';c.fillRect(0,0,W,H)}}
+function draw(){ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.clearRect(0,0,W,H);drawFrame(ctx,cur,{edit:!playing,onion:onion&&!playing,fx:playing});
+ const fr=P.frames[cur];$('#badge').textContent=playing?'':[fr.shake?'Shake':'',fr.flash?'Flash':''].filter(Boolean).join(' · ');$('#badge').hidden=playing||!(fr.shake||fr.flash);
+ $('#count').textContent=`Frame ${cur+1} of ${P.frames.length}`}
+
+/* ---------- timeline ---------- */
+const strip=$('#strip');
+function drawThumb(i){const b=strip.children[i];if(!b)return;const c=b.querySelector('canvas').getContext('2d');c.setTransform(192/W,0,0,108/H,0,0);drawFrame(c,i,{});
+ const fr=P.frames[i];b.querySelector('em').hidden=!(fr.shake||fr.flash||fr.fx.length)}
+function renderTimeline(){strip.innerHTML=P.frames.map((_,i)=>`<button class="th${i===cur?' on':''}" data-i="${i}" aria-label="Frame ${i+1}"><canvas width="192" height="108"></canvas><span>${i+1}</span><em hidden>FX</em></button>`).join('');
+ P.frames.forEach((_,i)=>drawThumb(i));markCur()}
+function markCur(){for(const b of strip.children)b.classList.toggle('on',+b.dataset.i===cur);const b=strip.children[cur];
+ if(b){const l=b.offsetLeft-strip.offsetLeft,r=l+b.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=l-strip.clientWidth/2+b.offsetWidth/2}}
+strip.addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;stop();go(+b.dataset.i)});
+function go(i){cur=Math.max(0,Math.min(P.frames.length-1,i));if(sel&&sel.t==='fx'&&!P.frames[cur].fx.some(e=>e.id===sel.id))sel=null;markCur();refresh();draw()}
+
+/* ---------- history & save ---------- */
+let saveT;
+function commit(structural){hist=hist.slice(0,hi+1);hist.push(JSON.stringify(P));if(hist.length>150)hist.shift();hi=hist.length-1;
+ clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('stickbrawl.v1',hist[hi])}catch(e){}},400);
+ if(structural)renderTimeline();else drawThumb(cur);undoBtns();refresh();draw()}
+function undoBtns(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=hist.length-1}
+function restore(s){P=JSON.parse(s);cur=Math.min(cur,P.frames.length-1);if(sel&&(sel.t==='fig'?!fig(sel.id):!P.frames[cur].fx.some(e=>e.id===sel.id)))sel=null;renderTimeline();undoBtns();refresh();draw();
+ clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('stickbrawl.v1',s)}catch(e){}},400)}
+function undo(){if(hi>0){hi--;restore(hist[hi])}}
+function redo(){if(hi<hist.length-1){hi++;restore(hist[hi])}}
+function load(p,reset){P=p;cur=0;sel=null;if(reset){hist=[];hi=-1}commit(true);$('#fps').value=P.fps}
+function valid(p){return p&&Array.isArray(p.figs)&&Array.isArray(p.frames)&&p.frames.length&&p.frames.every(f=>f.poses&&Array.isArray(f.fx))}
+
+/* ---------- posing ---------- */
+const pose=id=>P.frames[cur].poses[id];
+function rot(p,n,d){p.a[n]+=d;for(const k of DESC[n])p.a[k]+=d}
+function solveIK(f,p,end,T){const mid=BI[end].p,root=BI[mid].p,j=fk(f,p),R=j[root],L1=blen(f,mid),L2=blen(f,end);
+ const dx=T.x-R.x,dy=T.y-R.y,d=Math.max(Math.abs(L1-L2)+.01,Math.min(L1+L2-.01,Math.hypot(dx,dy))),base=Math.atan2(dy,dx);
+ const bend=((p.a[end]-p.a[mid])%TAU+TAU*1.5)%TAU-Math.PI,s=bend<0?-1:1;
+ const al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),be=Math.acos(Math.max(-1,Math.min(1,(L2*L2+d*d-L1*L1)/(2*L2*d))));
+ rot(p,mid,(base-s*al)-p.a[mid]);rot(p,end,(base+s*be)-p.a[end])}
+function hitTest(pt,rad){let best=null,bd=1e9;const fr=P.frames[cur];
+ const consider=(d,h,bonus)=>{if(d<rad+bonus&&d-bonus<bd){bd=d-bonus;best=h}};
+ for(const e of fr.fx){consider(Math.hypot(pt.x-e.x,pt.y-e.y),{t:'fx',id:e.id},sel&&sel.id===e.id?6:0)}
+ for(const f of P.figs){const p=fr.poses[f.id];if(!p||(!p.vis&&!(sel&&sel.id===f.id)))continue;const j=fk(f,p),bonus=sel&&sel.id===f.id?6:0;
+  for(const k in j){if(k==='weapon'&&f.weapon==='none')continue;consider(Math.hypot(pt.x-j[k].x,pt.y-j[k].y),{t:'fig',id:f.id,j:k},bonus)}}
+ return best}
+let drag=null;
+const toStage=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+cv.addEventListener('pointerdown',e=>{stop();const pt=toStage(e),h=hitTest(pt,e.pointerType==='mouse'?14:26);
+ if(!h){if(sel){sel=null;refresh();draw()}return}
+ sel={t:h.t,id:h.id};setTab(h.t==='fx'?'fx':'fig');cv.setPointerCapture(e.pointerId);
+ const fx=h.t==='fx'?P.frames[cur].fx.find(x=>x.id===h.id):null;
+ drag={...h,last:pt,moved:false,off:fx?{x:fx.x-pt.x,y:fx.y-pt.y}:null};refresh();draw()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const pt=toStage(e);drag.moved=true;
+ if(drag.t==='fx'){const fx=P.frames[cur].fx.find(x=>x.id===drag.id);fx.x=pt.x+drag.off.x;fx.y=pt.y+drag.off.y}
+ else{const f=fig(drag.id),p=pose(drag.id);
+  if(drag.j==='hip'){p.x+=pt.x-drag.last.x;p.y+=pt.y-drag.last.y}
+  else if(ik&&/^(hand|foot)/.test(drag.j))solveIK(f,p,drag.j,pt);
+  else{const q=fk(f,p)[BI[drag.j].p];rot(p,drag.j,Math.atan2(pt.y-q.y,pt.x-q.x)-p.a[drag.j])}}
+ drag.last=pt;draw()});
+const endDrag=()=>{if(drag&&drag.moved)commit();drag=null};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+/* ---------- panel ---------- */
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('aside section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t))}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+$('#presets').innerHTML=Object.keys(PRESETS).map(k=>`<button class="btn" data-preset="${k}">${k}</button>`).join('');
+$('#fxAdd').innerHTML=Object.entries(FXT).map(([k,v])=>`<button class="btn" data-fx="${k}">${v}</button>`).join('');
+$('#fps').innerHTML=[4,6,8,10,12,15,18,24,30].map(v=>`<option value="${v}">${v} fps</option>`).join('');
+$('#twN').innerHTML=[1,2,3,4,5,6,8,10].map(v=>`<option${v===3?' selected':''}>${v}</option>`).join('');
+$('#bgs').innerHTML=Object.entries(BGS).map(([k,g])=>`<button data-bg="${k}" title="${g.n}" aria-label="${g.n}" style="background:linear-gradient(${g.top},${g.bot} 70%,${g.gr} 70%)"></button>`).join('');
+function refresh(){
+ $('#figList').innerHTML=P.figs.map(f=>`<button class="chip${sel&&sel.id===f.id?' on':''}" data-fig="${f.id}"><i style="background:${f.color}"></i></button>`).join('');
+ [...$('#figList').children].forEach((b,i)=>b.append(P.figs[i].name));
+ const f=sel&&sel.t==='fig'?fig(sel.id):null;
+ $('#figProps').style.display=f?'contents':'none';$('#figHint').hidden=!!f;
+ if(f){$('#fName').value=f.name;$('#fColor').value=f.color;$('#fScale').value=f.scale;$('#fThick').value=f.thick;$('#fHead').value=f.head;$('#fWeapon').value=f.weapon;$('#fWColor').value=f.wcolor;
+  $('#fWColor').parentElement.style.visibility=f.weapon==='none'?'hidden':'visible';$('#hideB').textContent=pose(f.id).vis?'Hide here':'Show here'}
+ const e=sel&&sel.t==='fx'?P.frames[cur].fx.find(x=>x.id===sel.id):null;
+ $('#fxProps').style.display=e?'contents':'none';
+ if(e){$('#fxTextL').hidden=e.type!=='text';$('#fxText').value=e.t||'';$('#fxSize').value=e.s;$('#fxRot').value=e.r;$('#fxNext').disabled=cur>=P.frames.length-1}
+ const fr=P.frames[cur];$('#frShake').checked=!!fr.shake;$('#frFlash').checked=!!fr.flash;$('#tweenB').disabled=cur>=P.frames.length-1;
+ document.querySelectorAll('#bgs button').forEach(b=>b.classList.toggle('on',b.dataset.bg===P.bg));$('#ground').checked=!!P.ground;
+ $('#delFr').disabled=P.frames.length<2;$('#mvL').disabled=cur===0;$('#mvR').disabled=cur>=P.frames.length-1}
+$('#figList').addEventListener('click',e=>{const b=e.target.closest('[data-fig]');if(b){sel={t:'fig',id:b.dataset.fig};refresh();draw()}});
+$('#addFig').onclick=()=>{const i=P.figs.length,f=newFig(i);const mir=i%2;const x=mir?W*.66:W*.34;P.figs.push(f);
+ for(const fr of P.frames)fr.poses[f.id]=makePose(f,'Guard',x,mir);sel={t:'fig',id:f.id};commit(true)};
+const sf=()=>fig(sel.id);
+function bindFig(id,key,num){const el=$(id);el.addEventListener('input',()=>{const f=sf();if(!f)return;f[key]=num?+el.value:el.value;draw()});el.addEventListener('change',()=>{if(sf())commit(true)})}
+bindFig('#fName','name');bindFig('#fColor','color');bindFig('#fScale','scale',1);bindFig('#fThick','thick',1);bindFig('#fHead','head',1);bindFig('#fWColor','wcolor');
+$('#fWeapon').onchange=()=>{const f=sf();f.weapon=$('#fWeapon').value;if(WEAP[f.weapon].c)f.wcolor=WEAP[f.weapon].c;commit(true)};
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b||!sel)return;const f=sf(),p=pose(f.id),lo=lowest(f,p);
+ p.a=presetAngles(b.dataset.preset,p.m);p.y+=lo-lowest(f,p);commit()});
+const actions={
+ flip(){const p=pose(sel.id);for(const k in p.a)p.a[k]=Math.PI-p.a[k];p.m=p.m?0:1},
+ rotL(){const p=pose(sel.id);for(const k in p.a)p.a[k]-=15*D},
+ rotR(){const p=pose(sel.id);for(const k in p.a)p.a[k]+=15*D},
+ copyPose(){poseClip=clone(pose(sel.id));return'skip'},
+ pastePose(){if(!poseClip)return'skip';const p=pose(sel.id);p.a=clone(poseClip.a);p.m=poseClip.m},
+ hide(){const p=pose(sel.id);p.vis=p.vis?0:1},
+ front(){const i=P.figs.findIndex(f=>f.id===sel.id);P.figs.push(...P.figs.splice(i,1));return'S'},
+ back(){const i=P.figs.findIndex(f=>f.id===sel.id);P.figs.unshift(...P.figs.splice(i,1));return'S'},
+ delFig(){P.figs=P.figs.filter(f=>f.id!==sel.id);for(const fr of P.frames)delete fr.poses[sel.id];sel=null;return'S'},
+ fxDel(){const fr=P.frames[cur];fr.fx=fr.fx.filter(e=>e.id!==sel.id);sel=null},
+ fxNext(){const e=P.frames[cur].fx.find(x=>x.id===sel.id);go(cur+1);const n={...clone(e),id:nid()};P.frames[cur].fx.push(n);sel={t:'fx',id:n.id};return'S'},
+ dupEnd(){const fr=P.frames[cur];P.frames.splice(cur+1,0,...[1,2,3].map(()=>({...clone(fr),shake:0,flash:0})));return'S'},
+ clearFx(){P.frames[cur].fx=[];if(sel&&sel.t==='fx')sel=null}};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+ const r=actions[b.dataset.a]();if(r!=='skip')commit(r==='S')});
+$('#fxAdd').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const t=b.dataset.fx;
+ const n={id:nid(),type:t,x:W/2+(Math.random()-.5)*80,y:t==='dust'?GY-12:H*.4,s:1,r:t==='text'?-8:0};if(t==='text')n.t='BAM!';
+ P.frames[cur].fx.push(n);sel={t:'fx',id:n.id};commit()});
+function bindFx(id,key,num){const el=$(id);el.addEventListener('input',()=>{const e=P.frames[cur].fx.find(x=>x.id===sel?.id);if(!e)return;e[key]=num?+el.value:el.value;draw()});el.addEventListener('change',()=>commit())}
+bindFx('#fxText','t');bindFx('#fxSize','s',1);bindFx('#fxRot','r',1);
+$('#frShake').onchange=e=>{P.frames[cur].shake=e.target.checked?1:0;commit()};
+$('#frFlash').onchange=e=>{P.frames[cur].flash=e.target.checked?1:0;commit()};
+$('#tweenB').onclick=()=>{const n=+$('#twN').value,es=$('#twEase').checked,A=P.frames[cur],B=P.frames[cur+1];if(!B)return;
+ P.frames.splice(cur+1,0,...Array.from({length:n},(_,k)=>{const t=(k+1)/(n+1);return tweenFrame(A,B,es?ease(t):t)}));commit(true)};
+$('#bgs').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(b){P.bg=b.dataset.bg;commit(true)}});
+$('#ground').onchange=e=>{P.ground=e.target.checked?1:0;commit(true)};
+
+/* ---------- frames & playback ---------- */
+function addFrame(){stop();const fr=clone(P.frames[cur]);fr.shake=0;fr.flash=0;fr.fx=fr.fx.filter(e=>e.type==='text').map(e=>({...e,id:nid()}));
+ P.frames.splice(cur+1,0,fr);cur++;if(sel&&sel.t==='fx')sel=null;commit(true)}
+$('#addFr').onclick=addFrame;
+$('#delFr').onclick=()=>{if(P.frames.length<2)return;stop();P.frames.splice(cur,1);cur=Math.min(cur,P.frames.length-1);if(sel&&sel.t==='fx')sel=null;commit(true)};
+const move=d=>{const j=cur+d;if(j<0||j>=P.frames.length)return;[P.frames[cur],P.frames[j]]=[P.frames[j],P.frames[cur]];cur=j;commit(true)};
+$('#mvL').onclick=()=>move(-1);$('#mvR').onclick=()=>move(1);
+let last=0,acc=0;
+function play(){if(playing)return stop();if(P.frames.length<2)return;playing=true;if(!loop&&cur===P.frames.length-1)cur=0;last=performance.now();acc=0;$('#play').textContent='❚❚ Pause';draw();requestAnimationFrame(tick)}
+function stop(){if(!playing)return;playing=false;$('#play').textContent='▶ Play';markCur();refresh();draw()}
+function tick(t){if(!playing)return;acc+=t-last;last=t;const step=1000/P.fps;let ch=false;
+ while(acc>=step){acc-=step;ch=true;if(cur<P.frames.length-1)cur++;else if(loop)cur=0;else{stop();return}}
+ if(ch){draw();markCur()}requestAnimationFrame(tick)}
+$('#play').onclick=play;$('#prev').onclick=()=>{stop();go(cur-1)};$('#next').onclick=()=>{stop();go(cur+1)};
+$('#fps').onchange=e=>{P.fps=+e.target.value;commit()};
+const tog=(id,get,set)=>{const b=$(id);b.onclick=()=>{set(!get());b.classList.toggle('on',get());draw()}};
+tog('#loop',()=>loop,v=>loop=v);tog('#onion',()=>onion,v=>onion=v);tog('#ik',()=>ik,v=>ik=v);
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;const k=e.key,m=e.ctrlKey||e.metaKey;
+ if(m&&k.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(m&&k.toLowerCase()==='y'){e.preventDefault();redo()}
+ else if(k===' '){e.preventDefault();play()}else if(k==='ArrowLeft'){stop();go(cur-1)}else if(k==='ArrowRight'){stop();go(cur+1)}
+ else if(k==='n'||k==='N')addFrame();else if((k==='Delete'||k==='Backspace')&&sel&&sel.t==='fx'){actions.fxDel();commit()}});
+
+/* ---------- dialogs ---------- */
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#helpB').onclick=()=>$('#helpD').showModal();
+$('#projB').onclick=()=>{stop();$('#projMsg').textContent='';$('#projD').showModal()};
+$('#expB').onclick=()=>{stop();$('#expD').showModal()};
+function dl(blob,name,label){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.className='btn go';a.textContent=label;a.style.textDecoration='none';return[a,u]}
+$('#saveF').onclick=()=>{const [a]=dl(new Blob([JSON.stringify(P)],{type:'application/json'}),'my-stick-fight.json','');try{a.click()}catch(e){}$('#projMsg').textContent='Saving my-stick-fight.json. If nothing downloads, use Copy project instead.'};
+$('#copyJ').onclick=async()=>{const s=JSON.stringify(P);try{await navigator.clipboard.writeText(s);$('#projMsg').textContent='Copied. Paste it into a note or message to keep it.'}catch(e){$('#projTxt').value=s;$('#projTxt').select();$('#projMsg').textContent='Copy blocked here, so the project is in the box above: select all and copy it.'}};
+function tryLoad(s){try{const p=JSON.parse(s);if(!valid(p))throw 0;p.nid=p.nid||1e4;load(p,true);$('#projD').close()}catch(e){$('#projMsg').textContent='That doesn’t look like a Stick Brawl project.'}}
+$('#pasteJ').onclick=()=>tryLoad($('#projTxt').value);
+$('#openF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(tryLoad);e.target.value=''};
+$('#newP').onclick=()=>{load(blankProject(),true);$('#projD').close()};
+$('#sampleP').onclick=()=>{load(sampleProject(),true);$('#projD').close()};
+
+/* ---------- export ---------- */
+function renderTo(w,h,i){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.setTransform(w/W,0,0,h/H,0,0);drawFrame(x,i,{fx:1});return c}
+function hex(c){c=c.replace('#','');return[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)]}
+function lzw(ix,put){let cs=9,next=258,dict=new Map(),blk=new Uint8Array(255),bl=0,acc=0,bits=0;
+ const byte=b=>{blk[bl++]=b;if(bl===255){put(255);for(let i=0;i<255;i++)put(blk[i]);bl=0}};
+ const emit=c=>{acc|=c<<bits;bits+=cs;while(bits>=8){byte(acc&255);acc>>>=8;bits-=8}};
+ emit(256);let pre=ix[0];
+ for(let i=1;i<ix.length;i++){const k=ix[i],key=pre<<8|k,v=dict.get(key);if(v!==undefined){pre=v;continue}
+  emit(pre);if(next===4096){emit(256);dict.clear();cs=9;next=258}else{if(next>=1<<cs)cs++;dict.set(key,next++)}pre=k}
+ emit(pre);emit(257);if(bits>0)byte(acc&255);if(bl){put(bl);for(let i=0;i<bl;i++)put(blk[i])}}
+async function makeGif(){const w=640,h=360,n=P.frames.length,pr=$('#prog'),out=$('#expOut');pr.hidden=false;pr.value=0;out.textContent='Drawing frames…';
+ const g=BGS[P.bg],base=[...P.figs.map(f=>f.color),...P.figs.map(f=>f.wcolor),g.top,g.bot,g.gr,g.gl,'#ffffff','#000000','#ffd23f','#ff5a1f','#1b1b1b','#fff6c4'];
+ const pal=[],seen=new Set();for(const c of base){const v=hex(c),k=v.join();if(!seen.has(k)&&pal.length<40){seen.add(k);pal.push(v)}}
+ for(let r=0;r<6;r++)for(let gg=0;gg<6;gg++)for(let b=0;b<6;b++)if(pal.length<256)pal.push([r*51,gg*51,b*51]);while(pal.length<256)pal.push([0,0,0]);
+ const cache=new Map(),near=(r,gg,b)=>{const k=r<<16|gg<<8|b;let v=cache.get(k);if(v===undefined){let bd=1e9;for(let i=0;i<256;i++){const p=pal[i],d=(p[0]-r)**2*3+(p[1]-gg)**2*4+(p[2]-b)**2*2;if(d<bd){bd=d;v=i}}cache.set(k,v)}return v};
+ let buf=new Uint8Array(1<<20),len=0;const put=b=>{if(len>=buf.length){const nb=new Uint8Array(buf.length*2);nb.set(buf);buf=nb}buf[len++]=b};
+ const p16=v=>{put(v&255);put(v>>8&255)},str=s=>{for(const ch of s)put(ch.charCodeAt(0))};
+ str('GIF89a');p16(w);p16(h);put(0xF7);put(0);put(0);for(const c of pal){put(c[0]);put(c[1]);put(c[2])}
+ put(0x21);put(0xFF);put(11);str('NETSCAPE2.0');put(3);put(1);p16(0);put(0);
+ const delay=Math.max(2,Math.round(100/P.fps)),ix=new Uint8Array(w*h);
+ for(let i=0;i<n;i++){const d=renderTo(w,h,i).getContext('2d').getImageData(0,0,w,h).data;
+  for(let p=0,q=0;p<ix.length;p++,q+=4)ix[p]=near(d[q],d[q+1],d[q+2]);
+  put(0x21);put(0xF9);put(4);put(0);p16(delay);put(0);put(0);put(0x2C);p16(0);p16(0);p16(w);p16(h);put(0);put(8);lzw(ix,put);put(0);
+  pr.value=(i+1)/n;out.textContent=`Frame ${i+1} of ${n}`;await new Promise(r=>setTimeout(r,0))}
+ put(0x3B);const blob=new Blob([buf.slice(0,len)],{type:'image/gif'});showOut(blob,'stick-fight.gif','img')}
+function showOut(blob,name,kind){const out=$('#expOut'),[a,u]=dl(blob,name,'Download '+name.split('.').pop().toUpperCase());$('#prog').hidden=true;out.innerHTML='';
+ const m=document.createElement(kind);m.src=u;if(kind==='video'){m.controls=true;m.loop=true;m.autoplay=true;m.muted=true;m.playsInline=true}m.alt='Your exported animation';
+ const p=document.createElement('p');p.className='hint';p.textContent=`${(blob.size/1024).toFixed(0)} KB. If the download button does nothing, press and hold (or right-click) the ${kind==='img'?'image':'video'} to save it.`;
+ out.append(m,p,a)}
+async function makeVideo(){const out=$('#expOut');if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){out.textContent='Video export isn’t supported in this browser. Try the GIF.';return}
+ const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!type){out.textContent='No video format available here. Try the GIF.';return}
+ const c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');x.setTransform(1280/W,0,0,720/H,0,0);
+ const st=c.captureStream(P.fps),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ const done=new Promise(r=>rec.onstop=r);const pr=$('#prog');pr.hidden=false;out.textContent='Recording in real time…';rec.start();
+ const step=1000/P.fps;for(let i=0;i<P.frames.length;i++){x.clearRect(0,0,W,H);drawFrame(x,i,{fx:1});pr.value=(i+1)/P.frames.length;await new Promise(r=>setTimeout(r,step))}
+ rec.stop();await done;const ext=type.includes('mp4')?'mp4':'webm';showOut(new Blob(chunks,{type:type.split(';')[0]}),'stick-fight.'+ext,'video')}
+let busy=false;const guard=fn=>async()=>{if(busy)return;busy=true;$('#gifB').disabled=$('#vidB').disabled=true;try{await fn()}catch(e){$('#expOut').textContent='Export failed: '+e.message}busy=false;$('#gifB').disabled=$('#vidB').disabled=false};
+$('#gifB').onclick=guard(makeGif);$('#vidB').onclick=guard(makeVideo);
+
+/* ---------- layout & boot ---------- */
+function fit(){const wr=$('#stageWrap'),narrow=matchMedia('(max-width:860px)').matches,aw=wr.clientWidth-(narrow?16:28),ah=narrow?1e9:wr.clientHeight-28;
+ let w=Math.min(aw,ah*16/9);w=Math.max(200,w);cv.style.width=w+'px';cv.style.height=w*9/16+'px';const dpr=Math.min(2,devicePixelRatio||1);
+ const pw=Math.round(w*dpr);if(cv.width!==pw){cv.width=pw;cv.height=Math.round(pw*9/16)}draw()}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('stickbrawl.v1'))}catch(e){}
+load(valid(saved)?saved:sampleProject(),true);
+sel={t:'fig',id:P.figs[0]?.id};if(!sel.id)sel=null;refresh();
+const ro=new ResizeObserver(fit);ro.observe($('#stageWrap'));fit();
+document.fonts&&document.fonts.load('64px Bangers').then(()=>{draw();P.frames.forEach((_,i)=>drawThumb(i))}).catch(()=>{});
+}
+</script>
+</body>
+</html>
