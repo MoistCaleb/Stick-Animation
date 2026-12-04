@@ -15,5 +15,15 @@ Open `index.html` to use it. There's nothing to install.
 - **Export** to an animated GIF or a video (MP4 or WebM).
 - **Saving.** Work autosaves in the browser. You can also save and open project files, and undo or redo up to 150 steps.
 
+## Built around the principles of animation
+You pose the **key frames**. The app draws the **in-betweens** from settings in the **Motion** tab, and you can change those settings at any time:
+- **Timing:** the number of in-betweens per move, and how long to hold any frame.
+- **Slow in & slow out:** Even, Smooth, Speed up, Slow down or Snap, with a spacing chart.
+- **Arcs:** bend a fighter's travel path, and turn on motion paths to check every joint.
+- **Follow-through & overlap:** hands, feet, head and weapon drag behind the body. One button adds a follow-through and settle after a key.
+- **Anticipation:** one button adds a wind-up key before a move.
+- **Squash & stretch:** squash or stretch each pose, plus automatic stretch on fast moves.
+- **Exaggeration:** push or soften a pose.
+
 ## Shortcuts
-Space plays or pauses. ← and → step through frames. N adds a frame. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Delete removes the selected effect.
+Space plays or pauses. ← and → step through frames. N adds a key frame. P toggles motion paths. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Delete removes the selected effect.
